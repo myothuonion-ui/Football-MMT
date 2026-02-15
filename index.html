@@ -1,0 +1,298 @@
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Live Football Predictor Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              background: 'var(--bg-color)',
+              surface: 'var(--surface-color)',
+              text: 'var(--text-color)',
+              primary: '#00e5ff', // Neon Blue (Brand Color)
+              gold: '#FFD700', // Gold for Smart Bet
+              secondary: '#000000', // Black
+              'secondary-dark': '#ffffff', // White
+            },
+            fontFamily: {
+              sans: ['"Noto Sans Myanmar"', 'Padauk', 'Inter', 'system-ui', 'sans-serif'], 
+              display: ['Orbitron', 'sans-serif'],
+              mono: ['"JetBrains Mono"', 'monospace'], // Added for Data
+            },
+            boxShadow: {
+              'hard': '5px 5px 0px var(--shadow-color)',
+              'hard-sm': '3px 3px 0px var(--shadow-color)',
+              'glow': '0 0 15px rgba(0, 229, 255, 0.5)',
+            },
+            animation: {
+              'fade-in': 'fadeIn 0.5s ease-out',
+              'spin-slow': 'spin 3s linear infinite',
+              'orbit-1': 'orbit1 4s linear infinite',
+              'orbit-2': 'orbit2 6s linear infinite',
+            },
+            keyframes: {
+              fadeIn: {
+                '0%': { opacity: '0', transform: 'translateY(10px)' },
+                '100%': { opacity: '1', transform: 'translateY(0)' },
+              },
+              spin: {
+                from: { transform: 'rotate(0deg)' },
+                to: { transform: 'rotate(360deg)' },
+              }
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+      /* Imported Noto Sans Myanmar & JetBrains Mono for Numbers */
+      @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&family=Padauk:wght@400;700&family=JetBrains+Mono:wght@400;700;800&display=swap');
+      
+      :root {
+        /* Clean Light Theme */
+        --bg-color: #f0f2f5; 
+        --surface-color: #ffffff; 
+        --text-color: #1a1a1a;
+        --border-color: #e5e7eb;
+        --shadow-color: #94a3b8;
+        --loader-core: #000000; 
+      }
+
+      .dark {
+        /* Clean Professional Dark Theme */
+        --bg-color: #121212; 
+        --surface-color: #1e1e1e; 
+        --text-color: #ffffff;
+        --border-color: #333333; 
+        --shadow-color: #000000;
+        --loader-core: #ffffff; 
+      }
+      
+      body {
+        font-family: 'Noto Sans Myanmar', 'Padauk', 'Inter', sans-serif;
+        background-color: var(--bg-color);
+        color: var(--text-color);
+        line-height: 1.6;
+        overflow-x: hidden; 
+      }
+      
+      h1, h2, h3, h4, .font-display {
+        font-family: 'Orbitron', sans-serif;
+      }
+
+      /* Premium Burmese Font Utility */
+      .font-burmese {
+        font-family: 'Noto Sans Myanmar', sans-serif;
+        line-height: 1.8;
+        font-weight: 500;
+      }
+
+      /* Advanced Glassmorphism Border */
+      .glass-border {
+        position: relative;
+        background: var(--surface-color);
+        background-clip: padding-box;
+        border: 1px solid transparent;
+        border-radius: 1.5rem;
+      }
+      .glass-border::before {
+        content: '';
+        position: absolute;
+        top: 0; right: 0; bottom: 0; left: 0;
+        z-index: -1;
+        margin: -1px;
+        border-radius: inherit;
+        background: linear-gradient(to bottom right, rgba(255,255,255,0.8), rgba(255,255,255,0.1) 50%, rgba(0,0,0,0.5));
+      }
+      .dark .glass-border::before {
+        background: linear-gradient(to bottom right, rgba(255,255,255,0.3), rgba(255,255,255,0.05) 50%, rgba(0,0,0,0.8));
+      }
+
+      /* 3D Card Styles - Updated */
+      .card-3d {
+        background-color: var(--surface-color);
+        box-shadow: 0 10px 30px -10px rgba(0,0,0,0.2);
+        transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+      }
+      .card-3d:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 40px -10px rgba(0,0,0,0.3);
+      }
+
+      /* Golden Smart Bet Styles */
+      .gold-card {
+        background: linear-gradient(135deg, #FFD700 0%, #FDB931 50%, #B8860B 100%);
+        position: relative;
+        overflow: hidden;
+      }
+
+      /* Neon Text Glow */
+      .text-glow {
+        text-shadow: 0 0 10px rgba(0, 229, 255, 0.7);
+      }
+
+      /* 3D Button Styles */
+      .btn-3d {
+        border: 2px solid var(--border-color);
+        box-shadow: 4px 4px 0px var(--shadow-color);
+        transition: all 0.1s ease;
+      }
+      .btn-3d:hover {
+        transform: translate(-2px, -2px);
+        box-shadow: 6px 6px 0px var(--shadow-color);
+      }
+      .btn-3d:active {
+        transform: translate(2px, 2px);
+        box-shadow: 2px 2px 0px var(--shadow-color);
+      }
+      
+      /* Theme-Aware Planetary Loader */
+      .blackhole-container {
+        position: relative;
+        width: 180px;
+        height: 180px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .blackhole-core {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: var(--loader-core); 
+        z-index: 10;
+        box-shadow: 0 0 30px var(--loader-core);
+        animation: pulse-scale 2s infinite ease-in-out alternate;
+      }
+
+      .blackhole-disk {
+        position: absolute;
+        width: 140px;
+        height: 140px;
+        border-radius: 50%;
+        border: 2px solid transparent; 
+        border-top: 3px solid #00e5ff;
+        border-bottom: 3px solid #00e5ff;
+        animation: spin 2s linear infinite; 
+        z-index: 1;
+      }
+
+      .planet {
+        position: absolute;
+        border-radius: 50%;
+        top: 50%;
+        left: 50%;
+        z-index: 5;
+      }
+      
+      .planet.p1 {
+        width: 10px;
+        height: 10px;
+        margin-top: -5px;
+        margin-left: -5px;
+        background: #00e5ff;
+        box-shadow: 0 0 8px #00e5ff;
+        animation: orbit1 3s linear infinite; 
+      }
+
+      .planet.p2 {
+        width: 8px;
+        height: 8px;
+        margin-top: -4px;
+        margin-left: -4px;
+        background: #ff00ff;
+        box-shadow: 0 0 8px #ff00ff;
+        animation: orbit2 3s linear infinite; 
+      }
+
+      /* WEATHER ANIMATIONS */
+      .snowflake {
+        position: absolute;
+        top: -10px;
+        background: white;
+        border-radius: 50%;
+        animation-name: fall;
+        animation-timing-function: linear;
+        animation-iteration-count: infinite;
+      }
+
+      .raindrop {
+        position: absolute;
+        top: -20px;
+        background: linear-gradient(to bottom, transparent, #60a5fa);
+        width: 2px;
+        animation-name: rainfall;
+        animation-timing-function: linear;
+        animation-iteration-count: infinite;
+      }
+
+      @keyframes fall {
+        0% { transform: translateY(-10vh) translateX(0); }
+        100% { transform: translateY(110vh) translateX(20px); }
+      }
+
+      @keyframes rainfall {
+        0% { transform: translateY(-20vh); }
+        100% { transform: translateY(120vh); }
+      }
+
+      @keyframes pulse-scale {
+        0% { transform: scale(0.95); opacity: 0.8; }
+        100% { transform: scale(1.1); opacity: 1; }
+      }
+
+      @keyframes spin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+      }
+
+      @keyframes orbit1 {
+        from { transform: rotate(0deg) translateX(40px) rotate(0deg); }
+        to { transform: rotate(360deg) translateX(40px) rotate(-360deg); }
+      }
+
+      @keyframes orbit2 {
+        from { transform: rotate(360deg) translateX(60px) rotate(-360deg); }
+        to { transform: rotate(0deg) translateX(60px) rotate(0deg); }
+      }
+
+      /* Custom Scrollbar */
+      ::-webkit-scrollbar {
+        width: 8px;
+      }
+      ::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      ::-webkit-scrollbar-thumb {
+        background-color: #555;
+        border-radius: 4px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background-color: #00e5ff;
+      }
+    </style>
+  <script type="importmap">
+{
+  "imports": {
+    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.25.0",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
+    "react/": "https://aistudiocdn.com/react@^19.2.0/",
+    "react": "https://aistudiocdn.com/react@^19.2.0",
+    "html-to-image": "https://aistudiocdn.com/html-to-image@^1.11.11"
+  }
+}
+</script>
+</head>
+  <body class="antialiased selection:bg-primary selection:text-black">
+    <div id="root"></div>
+    <script type="module" src="/index.tsx"></script>
+  </body>
+</html>
